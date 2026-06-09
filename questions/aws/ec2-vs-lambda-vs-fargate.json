@@ -1,0 +1,29 @@
+{
+  "id": "aws-compute-001",
+  "topic": "aws",
+  "subtopic": "Compute",
+  "difficulty": "medium",
+  "experience": "2-4 years",
+  "question": "When would you choose EC2 vs Lambda vs Fargate for running workloads on AWS?",
+  "short_answer": "EC2 = full control, long-running, stateful workloads. Lambda = event-driven, serverless, under 15 min. Fargate = containerised microservices without managing nodes.",
+  "full_answer": "EC2: Full OS control, custom networking, GPU support. Best for databases, long-running processes, legacy apps. You manage patching and scaling. Cost: pay per hour/second.\n\nAWS Lambda: Serverless, no infra to manage, max 15 min runtime. Best for API triggers, S3/SNS event processing, scheduled jobs. Cost: pay per invocation + GB-second. Cold starts and concurrency limits to watch.\n\nAWS Fargate: Run containers without managing EC2 nodes. Works with ECS or EKS. Best for microservices and containerised APIs needing more than 15 min. Cost: pay per vCPU + memory per second.\n\nDecision: Event-driven + under 15min = Lambda. Containers without K8s complexity = Fargate. Full control / GPU / persistent disk = EC2.",
+  "key_points": [
+    "Lambda = serverless event-driven, cheapest for bursty short workloads",
+    "Fargate = managed containers, no EC2 nodes to patch or scale",
+    "EC2 = full control, GPU, persistent disk, stateful apps",
+    "Fargate + EKS = containers with Kubernetes minus node management"
+  ],
+  "code_example": "# Fargate ECS task definition (key fields)\n{\n  \"family\": \"my-api\",\n  \"requiresCompatibilities\": [\"FARGATE\"],\n  \"networkMode\": \"awsvpc\",\n  \"cpu\": \"512\",\n  \"memory\": \"1024\",\n  \"containerDefinitions\": [{\"name\": \"api\", \"image\": \"123456.dkr.ecr.us-east-1.amazonaws.com/api:latest\"}]\n}",
+  "real_world_use": "A ride-sharing app uses Lambda for surge pricing (SQS trigger), Fargate for booking microservice, and EC2 GPU instances for ML route optimisation.",
+  "tags": [
+    "aws",
+    "ec2",
+    "lambda",
+    "fargate",
+    "compute",
+    "serverless"
+  ],
+  "contributor": "clouddevopshub",
+  "date_added": "2025-06-09",
+  "github_url": "https://github.com/clouddevopshub/realtime-cloud-devops-ai-interview-questions/blob/main/questions/aws/ec2-vs-lambda-vs-fargate.json"
+}

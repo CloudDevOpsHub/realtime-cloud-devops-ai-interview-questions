@@ -1,0 +1,28 @@
+{
+  "id": "azure-ad-001",
+  "topic": "azure",
+  "subtopic": "Azure AD / Entra ID",
+  "difficulty": "medium",
+  "experience": "2-4 years",
+  "question": "What is the difference between Azure Managed Identity, Service Principal, and App Registration?",
+  "short_answer": "App Registration = register an app identity in Entra ID. Service Principal = the runtime instance of that identity. Managed Identity = auto-managed identity for Azure resources with zero credential management. Always prefer Managed Identity for Azure-to-Azure auth.",
+  "full_answer": "App Registration: Registers an app in Azure AD. Defines permissions, redirect URIs, secrets/certs. One App Registration can spawn Service Principals in multiple tenants.\n\nService Principal: The actual security identity created for an App Registration. Used by automation, CI/CD. Has client ID plus secret or certificate. YOU manage secret rotation \u2014 if it expires, everything breaks. Classic production incident cause.\n\nManaged Identity: Azure-managed service principal. Azure creates, rotates, and manages credentials automatically. Two types: System-assigned (tied to one resource, deleted with it) and User-assigned (standalone, can be shared across multiple resources).\n\nWhy Managed Identity wins: No secrets to store or rotate. Immune to credential leaks. Works with VMs, AKS, Functions, App Service, Logic Apps.",
+  "key_points": [
+    "Managed Identity = zero credentials to manage, always prefer for Azure resources",
+    "Service Principal secret expiry is a top cause of production outages",
+    "System-assigned MI = 1:1 with resource. User-assigned MI = reusable across resources",
+    "Combine Managed Identity with Key Vault = truly zero secrets in code"
+  ],
+  "code_example": "# Enable managed identity on a VM\naz vm identity assign --name my-vm --resource-group my-rg\n\n# Assign Storage Reader role to the identity\naz role assignment create \\\n  --assignee-object-id <identity-object-id> \\\n  --role 'Storage Blob Data Reader' \\\n  --scope /subscriptions/<sub-id>/resourceGroups/my-rg",
+  "real_world_use": "A company had 6 production outages in one year from expired Service Principal secrets in CI/CD pipelines. Migration to Managed Identities eliminated all credential-related incidents.",
+  "tags": [
+    "azure",
+    "security",
+    "identity",
+    "managed-identity",
+    "entra-id"
+  ],
+  "contributor": "clouddevopshub",
+  "date_added": "2025-06-09",
+  "github_url": "https://github.com/clouddevopshub/realtime-cloud-devops-ai-interview-questions/blob/main/questions/azure/managed-identity-vs-service-principal.json"
+}

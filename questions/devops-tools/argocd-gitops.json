@@ -1,0 +1,28 @@
+{
+  "id": "devops-tools-001",
+  "topic": "devops-tools",
+  "subtopic": "ArgoCD / GitOps",
+  "difficulty": "hard",
+  "experience": "3-5 years",
+  "question": "What is GitOps and how does ArgoCD implement it? How is it different from push-based CI/CD?",
+  "short_answer": "GitOps = Git is the single source of truth for infrastructure and app state. ArgoCD continuously reconciles cluster state with Git. Push-based CI/CD pushes changes to cluster. Pull-based GitOps (ArgoCD) has the cluster pull from Git \u2014 more secure, self-healing.",
+  "full_answer": "GitOps Principles (Weaveworks definition):\n1. Declarative: entire system described declaratively (K8s manifests, Helm, Kustomize)\n2. Versioned: Git as single source of truth \u2014 full audit trail\n3. Automatic: approved changes are applied automatically\n4. Continuously reconciled: software agents ensure live state matches Git state\n\nPush-based CI/CD (traditional):\nCI pipeline builds image -> pipeline runs kubectl apply / helm upgrade -> cluster is updated\nProblem: pipeline needs kubectl credentials, hard to audit who changed what, no self-healing\n\nArgoCD (Pull-based GitOps):\nArgoCD agent runs inside cluster -> watches Git repo -> compares Git state vs live cluster -> applies diff automatically\nBenefits: cluster only needs outbound Git access (not inbound from CI), self-healing (manual kubectl change gets reverted), full Git audit trail\n\nArgoCD ApplicationSet: manages hundreds of apps/clusters from one template. App of Apps pattern for cluster bootstrapping.",
+  "key_points": [
+    "ArgoCD pulls from Git \u2014 cluster never needs to be accessible from CI/CD",
+    "Self-healing: manual changes to cluster get reverted to Git state",
+    "ApplicationSet manages multi-cluster, multi-env deployments from templates",
+    "Combine Argo Rollouts with ArgoCD for canary/blue-green with GitOps"
+  ],
+  "code_example": "# ArgoCD Application manifest\napiVersion: argoproj.io/v1alpha1\nkind: Application\nmetadata:\n  name: my-app\n  namespace: argocd\nspec:\n  project: default\n  source:\n    repoURL: https://github.com/myorg/k8s-manifests\n    targetRevision: main\n    path: apps/my-app/overlays/prod\n  destination:\n    server: https://kubernetes.default.svc\n    namespace: my-app\n  syncPolicy:\n    automated:\n      prune: true\n      selfHeal: true\n    syncOptions:\n      - CreateNamespace=true",
+  "real_world_use": "Intuit manages 4,000+ Kubernetes applications across 50+ clusters using ArgoCD ApplicationSets. A platform change that would have taken 2 weeks of manual kubectl applies now rolls out in 20 minutes via Git PR.",
+  "tags": [
+    "devops-tools",
+    "argocd",
+    "gitops",
+    "kubernetes",
+    "cicd"
+  ],
+  "contributor": "clouddevopshub",
+  "date_added": "2025-06-09",
+  "github_url": "https://github.com/clouddevopshub/realtime-cloud-devops-ai-interview-questions/blob/main/questions/devops-tools/argocd-gitops.json"
+}

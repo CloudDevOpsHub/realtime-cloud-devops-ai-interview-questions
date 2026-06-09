@@ -1,0 +1,27 @@
+{
+  "id": "linux-001",
+  "topic": "linux",
+  "subtopic": "Performance",
+  "difficulty": "medium",
+  "experience": "2-4 years",
+  "question": "A production Linux server is running slow. What is your systematic troubleshooting approach?",
+  "short_answer": "Follow the USE method: Utilisation, Saturation, Errors for CPU, Memory, Disk, Network. Tools: top/htop, vmstat, iostat, netstat/ss, dmesg. Check in order: CPU load, memory/swap, disk I/O, network.",
+  "full_answer": "Systematic Linux Performance Troubleshooting (USE Method):\n\n1. CPU:\ntop or htop \u2014 check load average vs CPU count. If load > CPU count, system is saturated.\nmpstat -P ALL 1 \u2014 per-CPU utilisation, check for single-core saturation\nps aux --sort=-%cpu | head \u2014 which process is using CPU?\n\n2. Memory:\nfree -h \u2014 check used, available, swap. If swap > 0 and growing, memory pressure.\nvmstat 1 \u2014 si/so columns: swap in/out. Non-zero = memory thrashing = bad\ncat /proc/meminfo | grep -E 'MemAvailable|SwapUsed'\n\n3. Disk I/O:\niostat -x 1 \u2014 %util column: >70% = disk bottleneck. await column: high = slow disk or contention\niotop \u2014 which process is causing disk I/O?\nlsof \u2014 open file handles; check for process holding deleted files (disk space issue)\n\n4. Network:\nnetstat -s or ss -s \u2014 retransmits indicate network packet loss\niptraf-ng or nethogs \u2014 per-process network usage\ntcpdump \u2014 deep packet inspection when needed\n\n5. Quick 60-second Linux Analysis (Brendan Gregg method):\nuptime; dmesg | tail; vmstat 1 3; mpstat -P ALL 1; pidstat 1; iostat -xz 1; free -m; sar -n DEV 1; sar -n TCP,ETCP 1; top",
+  "key_points": [
+    "Load average > number of CPUs = CPU saturation",
+    "Non-zero swap usage = memory pressure, investigate immediately",
+    "iostat %util > 70% = disk I/O bottleneck",
+    "dmesg | tail often reveals OOM kills and hardware errors missed by other tools"
+  ],
+  "code_example": "# 60-second performance snapshot\nuptime && echo '---' && \\\nfree -h && echo '---' && \\\ndf -h && echo '---' && \\\niostat -x 1 1 && echo '---' && \\\nss -s && echo '---' && \\\nps aux --sort=-%cpu | head -10\n\n# Check OOM kills in last hour\ndmesg -T | grep -i 'oom\\|killed' | tail -20",
+  "real_world_use": "Production database server slowed to a crawl. top showed CPU fine. vmstat showed si (swap-in) spiking to 500MB/s. A memory leak in the app caused swap thrashing. Restarting the app immediately resolved latency.",
+  "tags": [
+    "linux",
+    "performance",
+    "troubleshooting",
+    "sre"
+  ],
+  "contributor": "clouddevopshub",
+  "date_added": "2025-06-09",
+  "github_url": "https://github.com/clouddevopshub/realtime-cloud-devops-ai-interview-questions/blob/main/questions/linux/performance-troubleshooting.json"
+}

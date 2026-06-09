@@ -1,0 +1,27 @@
+{
+  "id": "docker-001",
+  "topic": "docker",
+  "subtopic": "Security",
+  "difficulty": "medium",
+  "experience": "2-4 years",
+  "question": "What are the top Docker security best practices you must follow before deploying containers to production?",
+  "short_answer": "Use minimal base images (distroless/alpine), run as non-root user, scan with Trivy, never store secrets in image layers, use read-only filesystem, set resource limits, sign images with cosign.",
+  "full_answer": "Top 10 Docker Security Best Practices:\n\n1. Use minimal base images: distroless, Alpine, or scratch. Fewer packages = smaller attack surface.\n2. Never run as root: add USER 1000 in Dockerfile. If exploited, attacker gets non-root.\n3. Multi-stage builds: build stage includes compilers/tools, final stage has only the binary.\n4. No secrets in Dockerfile or ENV: use Docker BuildKit --secret mount or runtime env injection.\n5. Scan with Trivy: in CI/CD, scan before pushing. Block CRITICAL CVEs.\n6. Read-only filesystem: securityContext.readOnlyRootFilesystem: true in K8s, or --read-only in docker run.\n7. Set resource limits: always set CPU and memory limits to prevent noisy-neighbour issues.\n8. Sign images with cosign: cryptographically sign and verify images in pipeline.\n9. Use specific image tags: never use :latest in production \u2014 unpredictable builds.\n10. Scan running containers: Trivy operator or Falco for runtime threats.",
+  "key_points": [
+    "Distroless images have zero shell \u2014 attacker cannot exec into container",
+    "Multi-stage builds keep secrets out of final image layers (git history etc.)",
+    "USER nonroot in Dockerfile = mandatory for production containers",
+    "Never use :latest tag \u2014 pin to digest (sha256) for reproducible builds"
+  ],
+  "code_example": "# Secure production Dockerfile\nFROM golang:1.22-alpine AS builder\nWORKDIR /app\nCOPY go.* ./\nRUN go mod download\nCOPY . .\nRUN CGO_ENABLED=0 GOOS=linux go build -o server .\n\n# Final stage: distroless \u2014 no shell, no package manager\nFROM gcr.io/distroless/static-debian12:nonroot\nCOPY --from=builder /app/server /server\nEXPOSE 8080\nUSER nonroot\nENTRYPOINT [\"/server\"]",
+  "real_world_use": "A company deployed containers running as root. A path traversal bug allowed attackers to read /etc/passwd from the host. After adding USER nonroot and read-only filesystems, the same exploit had zero impact.",
+  "tags": [
+    "docker",
+    "security",
+    "devsecops",
+    "containers"
+  ],
+  "contributor": "clouddevopshub",
+  "date_added": "2025-06-09",
+  "github_url": "https://github.com/clouddevopshub/realtime-cloud-devops-ai-interview-questions/blob/main/questions/docker/docker-security-best-practices.json"
+}

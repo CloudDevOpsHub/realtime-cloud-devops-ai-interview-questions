@@ -1,0 +1,27 @@
+{
+  "id": "gcp-cloudrun-001",
+  "topic": "gcp",
+  "subtopic": "Cloud Run",
+  "difficulty": "medium",
+  "experience": "2-4 years",
+  "question": "What is Google Cloud Run and how does it compare to Cloud Functions and GKE?",
+  "short_answer": "Cloud Run = serverless containers that scale to zero. Cloud Functions = serverless code (no container). GKE = full Kubernetes cluster. Cloud Run is the sweet spot for containerised HTTP workloads without cluster management.",
+  "full_answer": "Cloud Run: Deploy any containerised HTTP/gRPC service. Scales from 0 to N instances in seconds. You pay only when handling requests. No cluster to manage. Up to 60 min request timeout. Supports multiple concurrency per instance (key differentiator vs Lambda).\n\nCloud Functions: Deploy a function (Node/Python/Go/Java), no container needed. Better for simple event-driven tasks. Cold starts can be higher than Cloud Run.\n\nGKE: Full Kubernetes. Use when you need stateful apps, DaemonSets, custom networking, or workloads that Cloud Run cannot support.\n\nCloud Run sweet spot: REST APIs, web backends, batch processors, microservices that are containerised. Concurrency setting (up to 1000 requests per instance) means far fewer cold starts than AWS Lambda.",
+  "key_points": [
+    "Cloud Run scales to zero \u2014 no cost when idle, unlike GKE",
+    "Concurrency up to 1000 req/instance \u2014 unlike Lambda (1 req/instance)",
+    "Cloud Run for Anthos runs on GKE \u2014 same API, on your nodes",
+    "Cloud Run Jobs for batch/non-HTTP workloads (new feature)"
+  ],
+  "code_example": "# Deploy to Cloud Run\ngcloud run deploy my-api \\n  --image gcr.io/my-project/my-api:latest \\n  --platform managed \\n  --region us-central1 \\n  --allow-unauthenticated \\n  --concurrency 100 \\n  --min-instances 1 \\n  --max-instances 50",
+  "real_world_use": "A SaaS company replaced 12 Kubernetes microservices on GKE with Cloud Run services. Engineering overhead dropped 60%, infrastructure cost dropped 40% due to scale-to-zero.",
+  "tags": [
+    "gcp",
+    "cloud-run",
+    "serverless",
+    "containers"
+  ],
+  "contributor": "clouddevopshub",
+  "date_added": "2025-06-09",
+  "github_url": "https://github.com/clouddevopshub/realtime-cloud-devops-ai-interview-questions/blob/main/questions/gcp/cloud-run-vs-functions-vs-gke.json"
+}

@@ -1,0 +1,28 @@
+{
+  "id": "security-001",
+  "topic": "security",
+  "subtopic": "DevSecOps",
+  "difficulty": "hard",
+  "experience": "4-6 years",
+  "question": "What is DevSecOps and how do you implement a complete security scanning pipeline without slowing down deployments?",
+  "short_answer": "DevSecOps = shift security left into every stage of CI/CD. Key scans: SAST (code), SCA (dependencies), DAST (running app), container scanning (image), IaC scanning (Terraform). Run fast scans in CI, full scans async. Fail on CRITICAL, warn on HIGH.",
+  "full_answer": "DevSecOps Security Gates by Stage:\n\n1. Developer Workstation (pre-commit):\n- pre-commit hooks: detect-secrets (no credentials in code), hadolint (Dockerfile lint), tflint (Terraform lint)\n- Fast, runs locally before code is even committed\n\n2. Pull Request (CI gates \u2014 must be fast, under 5 min):\n- SAST: Semgrep, SonarQube \u2014 static code analysis for vulnerabilities\n- SCA: Snyk, Dependabot, OWASP Dependency Check \u2014 known CVEs in dependencies\n- IaC Scan: Checkov, tfsec \u2014 misconfigurations in Terraform/Helm/K8s manifests\n- Container Scan: Trivy \u2014 CVEs in base image\n\n3. Post-Merge / Nightly:\n- Full DAST: OWASP ZAP, Burp Suite against staging environment\n- Full dependency audit with license compliance\n- Cloud security posture: AWS Config, GCP Security Command Center, Azure Defender\n\n4. Production Runtime:\n- Runtime security: Falco (K8s), AWS GuardDuty, GCP Threat Detection\n- CSPM: continuously monitor cloud config for drift\n\nGolden Rules:\n- CRITICAL CVEs fail the build. HIGH CVEs create tickets but do not block.\n- Security scan results go to GitHub Security tab (SARIF format)\n- Teams own their security posture \u2014 security team sets policy, not reviewer",
+  "key_points": [
+    "pre-commit hooks stop secrets before they ever hit Git",
+    "Trivy image scan + Checkov IaC scan are fastest ROI security tools",
+    "SARIF output sends results to GitHub Security Advisories tab automatically",
+    "Falco = runtime security for Kubernetes \u2014 detects anomalous behaviour in pods"
+  ],
+  "code_example": "# .pre-commit-config.yaml\nrepos:\n  - repo: https://github.com/Yelp/detect-secrets\n    hooks:\n      - id: detect-secrets\n  - repo: https://github.com/antonbabenko/pre-commit-terraform\n    hooks:\n      - id: terraform_tflint\n      - id: terraform_checkov\n\n# GitHub Actions \u2014 Trivy + Checkov\n- name: Scan Dockerfile image\n  uses: aquasecurity/trivy-action@master\n  with:\n    image-ref: myapp:${{ github.sha }}\n    format: sarif\n    output: trivy-results.sarif\n    severity: CRITICAL,HIGH\n    exit-code: '1'\n\n- name: Upload to GitHub Security\n  uses: github/codeql-action/upload-sarif@v3\n  with:\n    sarif_file: trivy-results.sarif",
+  "real_world_use": "A fintech company ran zero security scans in CI. After adding Trivy + Semgrep + Checkov, they found 47 CRITICAL issues in existing code in week one, including an RCE vulnerability in a public-facing API. Remediated before it was exploited.",
+  "tags": [
+    "security",
+    "devsecops",
+    "ci-cd",
+    "trivy",
+    "checkov"
+  ],
+  "contributor": "clouddevopshub",
+  "date_added": "2025-06-09",
+  "github_url": "https://github.com/clouddevopshub/realtime-cloud-devops-ai-interview-questions/blob/main/questions/security/devsecops-pipeline.json"
+}

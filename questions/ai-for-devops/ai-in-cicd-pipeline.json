@@ -1,0 +1,29 @@
+{
+  "id": "ai-devops-002",
+  "topic": "ai-for-devops",
+  "subtopic": "AI-Powered CI/CD",
+  "difficulty": "hard",
+  "experience": "4-6 years",
+  "question": "How would you integrate AI into a DevOps pipeline to reduce toil and improve reliability? Give specific tools and use cases.",
+  "short_answer": "AI in DevOps: GitHub Copilot for code/IaC generation, AI code review in PR pipelines, AI-powered test generation, intelligent alerting with anomaly detection, AI incident runbooks (Opsgenie + AI), and LLM-based log analysis for faster RCA.",
+  "full_answer": "AI integration points across the DevOps lifecycle:\n\n1. Code & IaC Generation (Shift Left):\n- GitHub Copilot / Amazon CodeWhisperer: generate Dockerfile, Terraform, Helm charts, shell scripts\n- Prompt: 'Generate a production Terraform module for AWS EKS with multi-AZ, managed nodegroups, and KMS encryption'\n- Saves 2-4 hours per engineer per week on boilerplate\n\n2. Pull Request AI Review:\n- CodeRabbit, SonarQube with AI: auto-review PRs for bugs, security issues, IaC misconfigs\n- Prevents security issues before they reach staging\n\n3. Test Generation:\n- GitHub Copilot Chat: 'Write unit tests for this function with edge cases'\n- CodiumAI: auto-generates test suite from existing code\n\n4. Intelligent Alerting:\n- Replace threshold-based alerts with ML anomaly detection (AWS DevOps Guru, Dynatrace Davis AI)\n- Reduces alert fatigue by 60-80% \u2014 alerts only fire when truly anomalous\n\n5. Incident Response:\n- K8sGPT for Kubernetes issues (see previous question)\n- Opsgenie + AI: auto-generates runbook steps when incident fires\n- AI log analysis: feed logs to LLM, get root cause in seconds\n\n6. Security (DevSecOps + AI):\n- Snyk with AI: explains vulnerabilities and auto-generates fix PRs\n- Amazon Inspector + Bedrock: natural language CVE explanation",
+  "key_points": [
+    "GitHub Copilot for IaC reduces Terraform/Helm writing time by 50-70%",
+    "AI anomaly detection replaces noisy threshold alerts with signal-based ones",
+    "K8sGPT + Robusta = AI-powered Kubernetes incident first response",
+    "AI code review catches security issues before they reach production"
+  ],
+  "code_example": "# Example: AI-powered log analysis in incident response\n# Send logs to Claude/GPT for instant RCA\ncurl https://api.anthropic.com/v1/messages \\\n  -H 'x-api-key: YOUR_KEY' \\\n  -H 'anthropic-version: 2023-06-01' \\\n  -d '{\n    \"model\": \"claude-opus-4-6\",\n    \"max_tokens\": 1024,\n    \"messages\": [{\n      \"role\": \"user\",\n      \"content\": \"Analyse these Kubernetes pod logs and identify the root cause:\\n$(kubectl logs my-pod --previous | tail -100)\"\n    }]\n  }'\n\n# AWS DevOps Guru \u2014 enable AI anomaly detection\naws devops-guru update-service-integration \\\n  --service-integration '{\"OpsCenter\": {\"OptInStatus\": \"ENABLED\"}}'",
+  "real_world_use": "A cloud-native startup integrated CodeRabbit AI review into their PR pipeline. In the first month it caught 23 security issues (exposed secrets, overly permissive IAM) that human reviewers missed. Zero cost vs one security incident.",
+  "tags": [
+    "ai-for-devops",
+    "aiops",
+    "ci-cd",
+    "github-copilot",
+    "llm",
+    "devops"
+  ],
+  "contributor": "clouddevopshub",
+  "date_added": "2025-06-09",
+  "github_url": "https://github.com/clouddevopshub/realtime-cloud-devops-ai-interview-questions/blob/main/questions/ai-for-devops/ai-in-cicd-pipeline.json"
+}

@@ -1,0 +1,28 @@
+{
+  "id": "aws-iam-001",
+  "topic": "aws",
+  "subtopic": "IAM",
+  "difficulty": "medium",
+  "experience": "2-4 years",
+  "question": "What is the difference between IAM Role, IAM User, and IAM Group? When would you use each in a production AWS environment?",
+  "short_answer": "IAM User = permanent credentials for humans/apps. IAM Group = users sharing policies. IAM Role = temporary STS credentials assumed by services. Roles are always preferred for application workloads.",
+  "full_answer": "IAM User: Has permanent long-term credentials (access key + secret key OR password). Use only for human operators who need console/CLI access, or legacy apps that cannot use roles. Risk: if key leaks, access is compromised until manually rotated.\n\nIAM Group: A logical container to attach policies to multiple users at once. Does not have credentials itself. Example: create a DevOps-Engineers group with EC2+EKS read permissions and add all team members.\n\nIAM Role: Has NO permanent credentials. AWS STS issues temporary credentials (15min to 12hr) when the role is assumed. Gold standard for: EC2 instances via instance profile, Lambda functions, ECS/EKS service accounts, cross-account access, and CI/CD pipelines via OIDC.\n\nBest Practice: Roles for all application/service access. Groups to manage human permissions. Zero long-lived access keys for apps.",
+  "key_points": [
+    "IAM User = permanent creds \u2014 avoid for app/service use, rotate keys regularly",
+    "IAM Group = manage policies for multiple users at scale",
+    "IAM Role = temporary STS creds \u2014 preferred for all AWS services and CI/CD",
+    "Use OIDC (GitHub Actions) to assume roles without any stored keys",
+    "Enable MFA on all IAM Users \u2014 non-negotiable in production"
+  ],
+  "code_example": "# Attach role to EC2 via instance profile\naws ec2 run-instances --image-id ami-0abc123 --iam-instance-profile Name=MyEC2Role\n\n# GitHub Actions OIDC \u2014 zero stored credentials\n- uses: aws-actions/configure-aws-credentials@v4\n  with:\n    role-to-assume: arn:aws:iam::123456789:role/GitHubActionsRole\n    aws-region: us-east-1",
+  "real_world_use": "A fintech startup banned all IAM User access keys for EC2. Every app uses instance profiles. CI/CD uses OIDC. This eliminated credential leaks via GitHub entirely.",
+  "tags": [
+    "aws",
+    "iam",
+    "security",
+    "best-practices"
+  ],
+  "contributor": "clouddevopshub",
+  "date_added": "2025-06-09",
+  "github_url": "https://github.com/clouddevopshub/realtime-cloud-devops-ai-interview-questions/blob/main/questions/aws/iam-role-vs-user.json"
+}

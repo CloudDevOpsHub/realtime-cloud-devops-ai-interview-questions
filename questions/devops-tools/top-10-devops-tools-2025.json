@@ -1,0 +1,28 @@
+{
+  "id": "devops-tools-002",
+  "topic": "devops-tools",
+  "subtopic": "Top 10 Overview",
+  "difficulty": "easy",
+  "experience": "0-2 years",
+  "question": "What are the top 10 DevOps tools every engineer should know in 2025 and what is each tool used for?",
+  "short_answer": "The essential 10: Kubernetes (orchestration), Terraform (IaC), Docker (containers), GitHub Actions (CI/CD), ArgoCD (GitOps), Helm (K8s packaging), Prometheus+Grafana (observability), Vault (secrets), Trivy (security scanning), Datadog or OpenTelemetry (monitoring).",
+  "full_answer": "Top 10 DevOps Tools in 2025 and why they matter:\n\n1. Kubernetes: Container orchestration platform. Manages deployment, scaling, self-healing. Every cloud job requires K8s knowledge. Salary premium: +30-40%.\n\n2. Terraform / OpenTofu: Infrastructure as Code across all clouds. Write infra once, deploy to AWS/GCP/Azure. Essential for any Cloud Engineer role.\n\n3. Docker: Container runtime and image builder. Foundation of modern app delivery. Must know Dockerfile optimisation, multi-stage builds, security.\n\n4. GitHub Actions / Jenkins: CI/CD automation. Build-test-scan-deploy pipelines. GitHub Actions dominates new projects; Jenkins still large in enterprises.\n\n5. ArgoCD / Flux: GitOps continuous delivery. Git as source of truth for K8s deployments. Growing fast \u2014 becoming standard in platform engineering.\n\n6. Helm: Kubernetes package manager. Template K8s manifests, manage releases. Required for any K8s-heavy role.\n\n7. Prometheus + Grafana: Metrics collection and visualisation. Prometheus scrapes metrics, Grafana dashboards them. Standard observability stack.\n\n8. HashiCorp Vault / AWS Secrets Manager: Secrets management. Store and inject database passwords, API keys, certificates. Security-critical.\n\n9. Trivy / Snyk: Security scanning. Container images, IaC files, dependencies. DevSecOps is now table stakes.\n\n10. Datadog / OpenTelemetry: Full-stack observability (metrics, logs, traces). OpenTelemetry is vendor-neutral standard \u2014 learn it.",
+  "key_points": [
+    "Kubernetes + Terraform + Docker = the non-negotiable core for any senior DevOps role",
+    "ArgoCD adoption is accelerating \u2014 learn it before it becomes required",
+    "OpenTelemetry is becoming the standard for instrumentation \u2014 vendor neutral",
+    "Security tools (Trivy, Vault) are now core DevOps skills not just security team tools"
+  ],
+  "code_example": "# Quick check \u2014 do you have these installed?\nkubectl version --client\nterraform version\ndocker version\nhelm version\nargocd version\nprometheus --version\nvault version\ntrivy version",
+  "real_world_use": "In 2025 job market, DevOps roles at \u20b925-50 LPA require: Kubernetes (advanced), Terraform (multi-cloud), Docker, one CI/CD tool, ArgoCD or Flux, and observability. This list is the hiring checklist.",
+  "tags": [
+    "devops-tools",
+    "kubernetes",
+    "terraform",
+    "docker",
+    "career"
+  ],
+  "contributor": "clouddevopshub",
+  "date_added": "2025-06-09",
+  "github_url": "https://github.com/clouddevopshub/realtime-cloud-devops-ai-interview-questions/blob/main/questions/devops-tools/top-10-devops-tools-2025.json"
+}

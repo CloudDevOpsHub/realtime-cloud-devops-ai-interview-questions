@@ -1,0 +1,27 @@
+{
+  "id": "gcp-gke-001",
+  "topic": "gcp",
+  "subtopic": "GKE",
+  "difficulty": "hard",
+  "experience": "4-6 years",
+  "question": "What is Autopilot mode in GKE and how does it differ from Standard mode? When would you choose each?",
+  "short_answer": "GKE Standard = you manage nodes, nodepools, and scaling. GKE Autopilot = Google manages all nodes, you only define pods. Autopilot = less ops overhead, Standard = more control.",
+  "full_answer": "GKE Standard Mode: You provision and manage node pools. You configure autoscaling (Cluster Autoscaler). You are responsible for node rightsizing, OS patching, and pool configuration. Full control of machine types, GPUs, taints.\n\nGKE Autopilot Mode: Google manages the entire node infrastructure. You only submit Pod specs. Google provisions right-sized nodes automatically. You pay per Pod CPU/memory (not per node). Enforces security best practices by default (no privileged containers, no hostPath). Node auto-repair and upgrade managed by Google.\n\nChoose Standard when: You need specific machine types (GPU, high memory), custom OS configs, DaemonSets, or advanced networking. Choose Autopilot when: You want minimal ops overhead, dev/staging environments, batch workloads, or startups without dedicated platform teams.",
+  "key_points": [
+    "Autopilot: pay per Pod resources, Google manages nodes entirely",
+    "Standard: pay per node, you manage pools, more flexibility",
+    "Autopilot enforces Pod Security Standards by default",
+    "Autopilot does not support privileged containers or hostPath volumes"
+  ],
+  "code_example": "# Create Autopilot cluster\ngcloud container clusters create-auto my-cluster \\n  --region us-central1 \\n  --project my-project\n\n# Create Standard cluster\ngcloud container clusters create my-cluster \\n  --num-nodes 3 \\n  --machine-type e2-standard-4 \\n  --enable-autoscaling --min-nodes 1 --max-nodes 10 \\n  --region us-central1",
+  "real_world_use": "A startup uses GKE Autopilot for dev and staging (no platform engineer, zero node management). Production runs on Standard with N2D instances and Spot node pools for batch ML jobs.",
+  "tags": [
+    "gcp",
+    "gke",
+    "kubernetes",
+    "autopilot"
+  ],
+  "contributor": "clouddevopshub",
+  "date_added": "2025-06-09",
+  "github_url": "https://github.com/clouddevopshub/realtime-cloud-devops-ai-interview-questions/blob/main/questions/gcp/gke-autopilot-vs-standard.json"
+}

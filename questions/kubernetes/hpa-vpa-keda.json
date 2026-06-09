@@ -1,0 +1,28 @@
+{
+  "id": "k8s-002",
+  "topic": "kubernetes",
+  "subtopic": "Autoscaling",
+  "difficulty": "hard",
+  "experience": "4-6 years",
+  "question": "Compare HPA, VPA, and KEDA for Kubernetes autoscaling. Which would you use in a high-traffic production system?",
+  "short_answer": "HPA = scale pod replicas based on CPU/memory/custom metrics. VPA = auto-adjust pod resource requests/limits. KEDA = event-driven scaling from 0 based on external metrics (SQS, Kafka, Prometheus). Use HPA+KEDA for most prod apps, VPA for right-sizing.",
+  "full_answer": "Horizontal Pod Autoscaler (HPA):\n- Scales number of pod REPLICAS up or down\n- Based on: CPU utilisation, memory, or custom/external metrics\n- Min and max replica count\n- Cannot scale to zero (minimum 1 replica)\n- Best for: stateless web APIs, microservices with variable traffic\n\nVertical Pod Autoscaler (VPA):\n- Adjusts CPU/memory REQUESTS and LIMITS on existing pods\n- Modes: Off (recommendations only), Initial (set on pod creation), Auto (evict and recreate)\n- Cannot scale replicas \u2014 orthogonal to HPA\n- Best for: right-sizing pods, batch jobs, stateful workloads\n- Do NOT use VPA Auto with HPA on the same pods \u2014 they conflict\n\nKEDA (Kubernetes Event-Driven Autoscaling):\n- Extends HPA with 60+ event sources (SQS, Kafka, RabbitMQ, Prometheus, Cron...)\n- Can scale TO ZERO when queue is empty \u2014 massive cost saving\n- Scales based on external queue depth, not internal CPU\n- Best for: async workers, queue processors, batch jobs, event-driven apps\n\nProduction recommendation: Use KEDA for queue-based workers (scale to zero), HPA for HTTP APIs, VPA in Recommendation mode to inform your resource request tuning.",
+  "key_points": [
+    "HPA cannot scale to zero \u2014 KEDA can (scale-to-zero saves huge cost)",
+    "VPA in Auto mode evicts pods to resize \u2014 causes brief downtime",
+    "KEDA + HPA can be used together on same deployment via KEDA ScaledObject",
+    "Do not use VPA Auto + HPA CPU scaling on same pods \u2014 they fight"
+  ],
+  "code_example": "# KEDA ScaledObject \u2014 scale based on SQS queue depth\napiVersion: keda.sh/v1alpha1\nkind: ScaledObject\nmetadata:\n  name: order-processor\nspec:\n  scaleTargetRef:\n    name: order-worker\n  minReplicaCount: 0\n  maxReplicaCount: 50\n  triggers:\n  - type: aws-sqs-queue\n    metadata:\n      queueURL: https://sqs.us-east-1.amazonaws.com/123/orders\n      queueLength: '10'\n      awsRegion: us-east-1",
+  "real_world_use": "An e-commerce platform used KEDA to scale order processing workers from 0 to 200 pods during flash sales based on SQS queue depth. Outside sales, workers scaled to zero saving $8K/month.",
+  "tags": [
+    "kubernetes",
+    "autoscaling",
+    "hpa",
+    "keda",
+    "keda"
+  ],
+  "contributor": "clouddevopshub",
+  "date_added": "2025-06-09",
+  "github_url": "https://github.com/clouddevopshub/realtime-cloud-devops-ai-interview-questions/blob/main/questions/kubernetes/hpa-vpa-keda.json"
+}

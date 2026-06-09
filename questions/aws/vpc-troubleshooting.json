@@ -1,0 +1,29 @@
+{
+  "id": "aws-vpc-001",
+  "topic": "aws",
+  "subtopic": "VPC",
+  "difficulty": "hard",
+  "experience": "4-6 years",
+  "question": "A request from the internet to your EC2 application is failing. Walk through the complete AWS network troubleshooting checklist.",
+  "short_answer": "Check in order: Security Group inbound rules, NACL rules (stateless!), Route Table to Internet Gateway, EC2 instance has public IP or Elastic IP, app listening on correct port, OS-level firewall (iptables/ufw).",
+  "full_answer": "Complete troubleshooting order (outside-in):\n\n1. DNS - does the domain resolve to correct IP? dig myapp.com\n2. Security Group - inbound rule for port 80/443 from 0.0.0.0/0? SGs are stateful\n3. NACL - allows inbound AND outbound on ephemeral ports (1024-65535)? NACLs are stateless\n4. Route Table - public subnet has route 0.0.0.0/0 -> Internet Gateway?\n5. Internet Gateway - attached to VPC?\n6. Public IP - EC2 has Elastic IP or auto-assigned public IP?\n7. EC2 state - is instance running and healthy?\n8. App - is app actually listening? netstat -tlnp or ss -tlnp\n9. OS firewall - iptables/ufw blocking? iptables -L\n10. ALB (if used) - target group health check passing? Target in healthy state?",
+  "key_points": [
+    "Security Groups are stateful: allow inbound = return traffic auto-allowed",
+    "NACLs are stateless: must allow both inbound AND outbound ephemeral ports",
+    "NACLs are evaluated in rule number order, first match wins",
+    "Route 0.0.0.0/0 -> IGW is required in route table for public subnet"
+  ],
+  "code_example": "# Check if app is listening\nss -tlnp | grep :80\n\n# Check SG rules via CLI\naws ec2 describe-security-groups --group-ids sg-12345 \\n  --query SecurityGroups[].IpPermissions\n\n# Test connectivity step by step\nnc -zv <ec2-ip> 80\ncurl -v http://<ec2-ip>",
+  "real_world_use": "Classic gotcha: dev enabled SG inbound rule on port 80 but forgot NACL denies port 80 by default on the subnet. App worked from within VPC (SG only) but not from internet (NACL blocked it).",
+  "tags": [
+    "aws",
+    "vpc",
+    "networking",
+    "troubleshooting",
+    "security-groups",
+    "nacl"
+  ],
+  "contributor": "clouddevopshub",
+  "date_added": "2025-06-09",
+  "github_url": "https://github.com/clouddevopshub/realtime-cloud-devops-ai-interview-questions/blob/main/questions/aws/vpc-troubleshooting.json"
+}

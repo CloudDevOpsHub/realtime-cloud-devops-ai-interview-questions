@@ -1,0 +1,27 @@
+{
+  "id": "gcp-iam-001",
+  "topic": "gcp",
+  "subtopic": "IAM",
+  "difficulty": "medium",
+  "experience": "2-4 years",
+  "question": "Explain GCP IAM hierarchy: Organization, Folder, Project, Resource. How does policy inheritance work?",
+  "short_answer": "GCP IAM policies are inherited top-down: Organization > Folder > Project > Resource. A binding at a higher level grants access to everything below. Lower levels can add but not remove inherited permissions.",
+  "full_answer": "GCP Resource Hierarchy:\nOrganization (company root) > Folder (dept/team) > Project (app/env) > Resource (GCS bucket, GCE VM, etc.)\n\nPolicy Inheritance:\n- IAM policies bind a Principal (who) + Role (what) + Resource (where)\n- Policies are ADDITIVE: a permission granted at Org level flows to all Folders, Projects, Resources\n- Lower levels CANNOT revoke permissions granted above \u2014 only add more\n- This means granting roles at Org level has blast radius across everything\n\nBest Practice: Principle of Least Privilege\n- Grant at the LOWEST level needed (Project or Resource, not Org)\n- Use Folders to separate prod/dev/staging environments\n- Use Workload Identity for service accounts in GKE (no key files)\n- Prefer predefined roles over primitive roles (Owner/Editor/Viewer are too broad)",
+  "key_points": [
+    "Inheritance flows downward: Org -> Folder -> Project -> Resource",
+    "Lower levels CANNOT remove inherited permissions \u2014 only add",
+    "Never grant Owner/Editor at Org level \u2014 massive blast radius",
+    "Workload Identity = GKE pods use service accounts without key files"
+  ],
+  "code_example": "# Grant a role at project level (not org)\ngcloud projects add-iam-policy-binding my-project \\n  --member=serviceAccount:my-sa@my-project.iam.gserviceaccount.com \\n  --role=roles/storage.objectViewer\n\n# Workload Identity binding for GKE pod\ngcloud iam service-accounts add-iam-policy-binding my-sa@my-project.iam.gserviceaccount.com \\n  --role=roles/iam.workloadIdentityUser \\n  --member=serviceAccount:my-project.svc.id.goog[namespace/k8s-sa]",
+  "real_world_use": "An enterprise org uses Folders to separate BU-Finance and BU-Engineering. The security team granted audit logging roles at the Org level so they flow to all 200+ projects automatically.",
+  "tags": [
+    "gcp",
+    "iam",
+    "security",
+    "organization"
+  ],
+  "contributor": "clouddevopshub",
+  "date_added": "2025-06-09",
+  "github_url": "https://github.com/clouddevopshub/realtime-cloud-devops-ai-interview-questions/blob/main/questions/gcp/iam-hierarchy.json"
+}

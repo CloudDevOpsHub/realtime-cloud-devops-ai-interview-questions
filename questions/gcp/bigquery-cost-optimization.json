@@ -1,0 +1,28 @@
+{
+  "id": "gcp-bigquery-001",
+  "topic": "gcp",
+  "subtopic": "BigQuery",
+  "difficulty": "medium",
+  "experience": "2-4 years",
+  "question": "How does BigQuery pricing work and what are the top ways to optimise BigQuery costs in production?",
+  "short_answer": "BigQuery charges per TB of data scanned (on-demand) or flat-rate per slot. Optimise with column partitioning, clustering, SELECT specific columns (avoid SELECT *), and use query validator before running.",
+  "full_answer": "BigQuery Pricing Models:\n1. On-demand: $5 per TB scanned \u2014 you pay for what you query\n2. Capacity (flat-rate): purchase slots (100 slot minimum), fixed monthly cost\n3. BigQuery Omni: query data in AWS/Azure without moving it\n\nTop Cost Optimisation Techniques:\n1. Partition tables by date/timestamp column \u2014 queries scan only relevant partitions\n2. Cluster tables by frequently filtered columns \u2014 reduces bytes scanned\n3. Never use SELECT * \u2014 always select only needed columns (columnar storage charges per column scanned)\n4. Use the query validator (dry run) to see bytes scanned before executing\n5. Set table expiration on staging/temp tables\n6. Use materialised views for repeated expensive queries\n7. Use BI Engine for dashboards instead of running queries repeatedly\n8. Monitor with INFORMATION_SCHEMA.JOBS to find expensive queries",
+  "key_points": [
+    "Partitioning by date reduces scanned data dramatically for time-series",
+    "SELECT * in BigQuery is an expensive anti-pattern \u2014 costs per byte scanned",
+    "Dry run estimates cost before executing \u2014 use it always",
+    "Clustering on filter columns reduces bytes scanned up to 80%"
+  ],
+  "code_example": "-- Partitioned + clustered table\nCREATE TABLE analytics.events\nPARTITION BY DATE(event_date)\nCLUSTER BY user_id, event_type\nAS SELECT * FROM raw.events;\n\n-- Dry run via CLI (see bytes before running)\nbq query --dry_run \\n  \"SELECT user_id, revenue FROM analytics.events WHERE DATE(event_date) = CURRENT_DATE\"",
+  "real_world_use": "An e-commerce company reduced BigQuery bills from 5K/month to K/month by adding date partitioning to all event tables and banning SELECT * in the analytics team codebase.",
+  "tags": [
+    "gcp",
+    "bigquery",
+    "cost-optimization",
+    "data",
+    "finops"
+  ],
+  "contributor": "clouddevopshub",
+  "date_added": "2025-06-09",
+  "github_url": "https://github.com/clouddevopshub/realtime-cloud-devops-ai-interview-questions/blob/main/questions/gcp/bigquery-cost-optimization.json"
+}

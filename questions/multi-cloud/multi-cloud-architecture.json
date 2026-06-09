@@ -1,0 +1,29 @@
+{
+  "id": "multicloud-001",
+  "topic": "multi-cloud",
+  "subtopic": "Strategy",
+  "difficulty": "hard",
+  "experience": "5+ years",
+  "question": "A company wants to go multi-cloud with AWS and GCP. What are the real challenges and how do you architect for it?",
+  "short_answer": "Real challenges: networking across clouds (latency, data transfer costs), identity/IAM fragmentation, observability silos, and skills gap. Solve with a cloud-agnostic abstraction layer using Terraform, Kubernetes, and a unified observability stack.",
+  "full_answer": "Why Multi-Cloud (real reasons, not vendor pitches):\n- Avoid vendor lock-in for specific services (e.g., GCP BigQuery + AWS SageMaker)\n- Regulatory: data residency requirements in specific regions one cloud lacks\n- Business continuity: failover to second cloud\n- Best-of-breed: GCP for ML/data, AWS for breadth of services\n\nReal Challenges:\n1. Networking: Cross-cloud latency adds 10-50ms. Data egress costs (AWS: $0.09/GB out). Use Cloud Interconnect / Direct Connect or VPNs.\n2. Identity: AWS IAM and GCP IAM are completely different. Use Workload Identity Federation to map identities.\n3. Observability: Logs in CloudWatch, metrics in Cloud Monitoring, traces in X-Ray vs Cloud Trace. Unify with Datadog, New Relic, or OpenTelemetry.\n4. Terraform State: One state file per cloud. Use Terraform workspaces or separate state backends.\n5. Skills: Team needs AWS AND GCP/Azure expertise. Most engineers specialise in one.\n\nArchitecture Principles:\n- Kubernetes as the compute abstraction layer (same workload runs on EKS, GKE, AKS)\n- Terraform for infra as code across all clouds with per-cloud modules\n- Avoid cloud-native lock-in services at the app layer where possible (use Postgres not Aurora, Kafka not Kinesis for portability)\n- OpenTelemetry for vendor-neutral observability",
+  "key_points": [
+    "Data egress costs make naive multi-cloud expensive \u2014 architect data gravity carefully",
+    "Kubernetes is the best abstraction layer for compute portability",
+    "Terraform multi-cloud requires careful state management per cloud",
+    "OpenTelemetry is the key to unified observability across clouds"
+  ],
+  "code_example": "# Terraform multi-cloud structure\nterraform/\n  modules/\n    k8s-cluster/    # cloud-agnostic module interface\n    database/\n  environments/\n    aws/\n      main.tf       # calls module with AWS provider\n    gcp/\n      main.tf       # calls same module with GCP provider\n\n# GCP Workload Identity Federation to trust AWS role\ngcloud iam workload-identity-pools create aws-pool \\\n  --location global\ngcloud iam workload-identity-pools providers create-aws aws-provider \\\n  --workload-identity-pool aws-pool \\\n  --account-id 123456789012",
+  "real_world_use": "Spotify runs multi-cloud on GCP (primary for ML and data) and AWS (some services, CDN). They use a unified internal PaaS layer that abstracts the underlying cloud so application teams do not need to know which cloud they are on.",
+  "tags": [
+    "multi-cloud",
+    "aws",
+    "gcp",
+    "azure",
+    "architecture",
+    "terraform"
+  ],
+  "contributor": "clouddevopshub",
+  "date_added": "2025-06-09",
+  "github_url": "https://github.com/clouddevopshub/realtime-cloud-devops-ai-interview-questions/blob/main/questions/multi-cloud/multi-cloud-architecture.json"
+}

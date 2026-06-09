@@ -1,0 +1,26 @@
+{
+  "id": "k8s-001",
+  "topic": "kubernetes",
+  "subtopic": "Troubleshooting",
+  "difficulty": "hard",
+  "experience": "3-5 years",
+  "question": "A pod is stuck in CrashLoopBackOff. Walk through your complete production debugging process.",
+  "short_answer": "Use kubectl logs --previous to see pre-crash logs, kubectl describe pod for exit codes and events, check resource limits (OOMKill = exit 137), validate liveness probe config, and test the container image locally.",
+  "full_answer": "CrashLoopBackOff means the container keeps crashing and Kubernetes keeps restarting it with exponential backoff (10s, 20s, 40s, 80s, 5min max).\n\nStep-by-step debug:\n1. kubectl logs <pod> --previous \u2014 see logs from the CRASHED container (not current)\n2. kubectl describe pod <pod> \u2014 read Events section for exit codes\n3. Exit code meanings: 0=clean exit, 1=app error, 137=OOMKilled (memory limit), 139=segfault, 126/127=command not found\n4. kubectl get pod -o yaml \u2014 check resource limits, env vars, volume mounts, image tag\n5. Check liveness probe \u2014 misconfigured probe (wrong path, too short initialDelaySeconds) kills healthy containers\n6. Test image locally: docker run the image with same env vars\n7. Check if config/secret referenced actually exists: kubectl get secret <name>\n8. Check node resources: kubectl describe node \u2014 is node under memory/CPU pressure?",
+  "key_points": [
+    "--previous flag shows logs from the crashed container, not the restarted one",
+    "Exit code 137 = OOMKilled \u2014 increase memory limit or fix memory leak",
+    "Liveness probe with too-short initialDelaySeconds kills pods before they start",
+    "kubectl describe pod Events section is more informative than logs for infra issues"
+  ],
+  "code_example": "# Full debug sequence\nkubectl logs my-pod --previous\nkubectl describe pod my-pod\nkubectl get pod my-pod -o yaml | grep -A10 resources\nkubectl get events --sort-by=.metadata.creationTimestamp | grep my-pod\n\n# Test image locally with same env vars\ndocker run -e DATABASE_URL=xxx -e PORT=8080 my-image:tag",
+  "real_world_use": "Classic production incident: a Node.js API went into CrashLoopBackOff after a deploy. --previous logs showed 'Cannot find module config.js'. The image was built without COPY config.js in the Dockerfile. Caught in 3 minutes with --previous.",
+  "tags": [
+    "kubernetes",
+    "troubleshooting",
+    "devops"
+  ],
+  "contributor": "clouddevopshub",
+  "date_added": "2025-06-09",
+  "github_url": "https://github.com/clouddevopshub/realtime-cloud-devops-ai-interview-questions/blob/main/questions/kubernetes/crashloopbackoff-debug.json"
+}

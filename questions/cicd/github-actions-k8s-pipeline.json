@@ -1,0 +1,28 @@
+{
+  "id": "cicd-001",
+  "topic": "cicd",
+  "subtopic": "GitHub Actions",
+  "difficulty": "medium",
+  "experience": "2-4 years",
+  "question": "Design a complete GitHub Actions CI/CD pipeline for a containerised Node.js app deploying to Kubernetes with security scanning.",
+  "short_answer": "Pipeline stages: Code checkout -> Unit tests -> Docker build -> Trivy image scan -> Push to registry -> Helm deploy to staging -> Manual approval -> Deploy to production. Use OIDC for cloud auth, never stored credentials.",
+  "full_answer": "Complete pipeline design:\n\nTriggers: push to main (deploy to staging), release tag (deploy to prod), PR (tests + scan only)\n\nStage 1 - Test: checkout, npm install, npm test, jest coverage report\nStage 2 - Build: docker buildx build with cache, tag with git SHA\nStage 3 - Scan: Trivy scan for HIGH/CRITICAL CVEs, fail pipeline if found\nStage 4 - Push: docker push to ECR/GCR/ACR using OIDC (no stored credentials)\nStage 5 - Deploy Staging: helm upgrade --install with image tag, run smoke tests\nStage 6 - Deploy Prod: requires manual approval via GitHub Environment protection rule\n\nSecurity best practices:\n- OIDC for cloud auth (no ACCESS_KEY stored in GitHub Secrets)\n- Image signed with cosign after build\n- Secrets via external-secrets-operator from Vault/AWS Secrets Manager\n- SARIF upload for security findings to GitHub Security tab",
+  "key_points": [
+    "OIDC eliminates stored cloud credentials in GitHub Secrets",
+    "Trivy scan before push prevents vulnerable images reaching registry",
+    "GitHub Environment protection rules = manual approval gate for production",
+    "Tag images with git SHA for full traceability, not 'latest'"
+  ],
+  "code_example": "name: CI/CD Pipeline\non:\n  push:\n    branches: [main]\njobs:\n  build-scan-deploy:\n    runs-on: ubuntu-latest\n    permissions:\n      id-token: write\n      contents: read\n      security-events: write\n    steps:\n      - uses: actions/checkout@v4\n      - run: npm ci && npm test\n      - name: Build image\n        run: docker build -t myapp:${{ github.sha }} .\n      - name: Scan with Trivy\n        uses: aquasecurity/trivy-action@master\n        with:\n          image-ref: myapp:${{ github.sha }}\n          exit-code: '1'\n          severity: HIGH,CRITICAL\n      - uses: aws-actions/configure-aws-credentials@v4\n        with:\n          role-to-assume: ${{ vars.AWS_ROLE_ARN }}\n          aws-region: us-east-1\n      - run: |\n          aws ecr get-login-password | docker login --username AWS --password-stdin $ECR\n          docker push $ECR/myapp:${{ github.sha }}\n          helm upgrade --install myapp ./helm --set image.tag=${{ github.sha }}",
+  "real_world_use": "A SaaS company shifted from Jenkins to GitHub Actions and eliminated 3 production security incidents by adding Trivy scanning to the pipeline. OIDC eliminated their last remaining long-lived cloud credentials.",
+  "tags": [
+    "cicd",
+    "github-actions",
+    "kubernetes",
+    "docker",
+    "security"
+  ],
+  "contributor": "clouddevopshub",
+  "date_added": "2025-06-09",
+  "github_url": "https://github.com/clouddevopshub/realtime-cloud-devops-ai-interview-questions/blob/main/questions/cicd/github-actions-k8s-pipeline.json"
+}

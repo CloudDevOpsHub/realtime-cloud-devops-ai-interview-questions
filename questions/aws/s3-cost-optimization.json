@@ -1,0 +1,27 @@
+{
+  "id": "aws-s3-001",
+  "topic": "aws",
+  "subtopic": "S3",
+  "difficulty": "medium",
+  "experience": "2-4 years",
+  "question": "How do you reduce S3 costs for 500TB of data with mixed access patterns?",
+  "short_answer": "Use S3 Intelligent-Tiering for variable access, lifecycle policies to Glacier for old data, and Storage Lens for visibility. Can save 70-90% vs Standard.",
+  "full_answer": "Storage classes cheapest to priciest: Standard $0.023/GB, Standard-IA $0.0125/GB, Intelligent-Tiering (auto), Glacier Instant $0.004/GB, Glacier Flexible $0.0036/GB, Deep Archive $0.00099/GB.\n\nStrategy: Enable Intelligent-Tiering for unknown/variable access. Set lifecycle: Standard -> IA at 30 days -> Glacier at 90 days -> Deep Archive at 1 year. Use Storage Lens for access analytics. Use Inventory to audit objects.",
+  "key_points": [
+    "Intelligent-Tiering = auto savings, no retrieval fee surprises",
+    "Deep Archive = 23x cheaper than Standard for compliance archives",
+    "Lifecycle policies automate tier movement",
+    "S3 Storage Lens gives account-wide analytics"
+  ],
+  "code_example": "aws s3api put-bucket-lifecycle-configuration --bucket my-data \\n  --lifecycle-configuration '{Rules: [{ID: cost-opt, Status: Enabled, Filter: {Prefix: }, Transitions: [{Days: 30, StorageClass: STANDARD_IA}, {Days: 90, StorageClass: GLACIER}, {Days: 365, StorageClass: DEEP_ARCHIVE}]}]}'",
+  "real_world_use": "A media company storing 2PB of video assets saved 20K/year by enabling Intelligent-Tiering on raw footage and adding a lifecycle rule to Deep Archive for content older than 6 months.",
+  "tags": [
+    "aws",
+    "s3",
+    "cost-optimization",
+    "finops"
+  ],
+  "contributor": "clouddevopshub",
+  "date_added": "2025-06-09",
+  "github_url": "https://github.com/clouddevopshub/realtime-cloud-devops-ai-interview-questions/blob/main/questions/aws/s3-cost-optimization.json"
+}

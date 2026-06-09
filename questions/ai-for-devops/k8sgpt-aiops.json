@@ -1,0 +1,28 @@
+{
+  "id": "ai-devops-001",
+  "topic": "ai-for-devops",
+  "subtopic": "AIOps / K8sGPT",
+  "difficulty": "medium",
+  "experience": "2-4 years",
+  "question": "What is K8sGPT and how does it use AI to improve Kubernetes operations? Give a real example of how you would use it.",
+  "short_answer": "K8sGPT is an open-source CLI tool that analyses your Kubernetes cluster, detects issues, and explains them in plain English using AI (OpenAI, Claude, local models). It reduces MTTR by making cryptic Kubernetes errors human-readable.",
+  "full_answer": "K8sGPT Overview:\n- Open-source tool (CNCF Sandbox project)\n- Scans your cluster for problems: failing pods, misconfigured services, pending PVCs, certificate expiry\n- Runs through AI backend to generate plain English diagnosis and remediation steps\n- Supports: OpenAI GPT-4, Azure OpenAI, Amazon Bedrock, Google Gemini, local Ollama models\n\nHow it works:\n1. k8sgpt analyse -- scans cluster for known issue patterns\n2. Extracts relevant context (pod status, events, logs snippets)\n3. Sends context to AI model\n4. Returns human-readable explanation + suggested fix\n\nBeyond CLI:\n- K8sGPT Operator: runs inside cluster as Kubernetes controller, creates Result CRDs for each issue\n- Integrates with Prometheus alerts, Slack notifications\n- Can trigger auto-remediation workflows\n\nOther AIOps tools:\n- Robusta: AI-powered alert enrichment and runbook automation\n- Opik (Comet): LLM observability\n- GitHub Copilot in pipelines: auto-generate Dockerfile, Terraform, Helm charts",
+  "key_points": [
+    "K8sGPT is a CNCF Sandbox project \u2014 production ready and vendor neutral",
+    "Supports local Ollama models \u2014 no data leaves your infrastructure",
+    "K8sGPT Operator creates CRDs for cluster issues \u2014 GitOps-friendly",
+    "AIOps reduces MTTR by making cryptic errors immediately actionable"
+  ],
+  "code_example": "# Install K8sGPT\nbrew install k8sgpt  # or download from GitHub releases\n\n# Authenticate with OpenAI\nk8sgpt auth add --backend openai --model gpt-4\n\n# Analyse cluster\nk8sgpt analyse --explain --namespace production\n\n# Example output:\n# Pod default/payment-api-7d4b9c: ImagePullBackOff\n# Error: Failed to pull image \"myregistry.io/payment:v2.1\"\n# AI Explanation: The pod cannot pull its container image.\n# Possible causes: Registry authentication failed, image tag does not exist,\n# or ECR token expired. Run: kubectl get secret regcred -n default\n# to verify the imagePullSecret is present and not expired.\n\n# Run as operator inside cluster\nhelm repo add k8sgpt https://charts.k8sgpt.ai/\nhelm install k8sgpt k8sgpt/k8sgpt-operator -n k8sgpt-operator-system --create-namespace",
+  "real_world_use": "A platform team at a fintech reduced their average Kubernetes incident resolution time from 45 minutes to 8 minutes by deploying K8sGPT Operator. Alerts now come with AI-generated root cause analysis directly in Slack.",
+  "tags": [
+    "ai-for-devops",
+    "kubernetes",
+    "aiops",
+    "k8sgpt",
+    "llm"
+  ],
+  "contributor": "clouddevopshub",
+  "date_added": "2025-06-09",
+  "github_url": "https://github.com/clouddevopshub/realtime-cloud-devops-ai-interview-questions/blob/main/questions/ai-for-devops/k8sgpt-aiops.json"
+}

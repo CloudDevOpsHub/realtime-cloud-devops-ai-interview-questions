@@ -1,0 +1,29 @@
+{
+  "id": "multicloud-002",
+  "topic": "multi-cloud",
+  "subtopic": "Cost Management",
+  "difficulty": "medium",
+  "experience": "3-5 years",
+  "question": "How do you implement FinOps (cloud cost management) across AWS, GCP, and Azure simultaneously?",
+  "short_answer": "Use a unified cost visibility tool (CloudHealth, Apptio Cloudability, or native tools + aggregation). Tag everything. Set budgets and alerts. Right-size compute. Reserved/Committed Use Discounts on baseline. Spot/Preemptible for non-critical.",
+  "full_answer": "FinOps Multi-Cloud Framework:\n\n1. Visibility (you cannot optimise what you cannot see):\n- AWS: Cost Explorer + Cost and Usage Report (CUR) to S3\n- GCP: Cloud Billing export to BigQuery\n- Azure: Cost Management + Billing exports\n- Unified layer: CloudHealth, Apptio, or build your own with CUR + BigQuery + Power BI\n\n2. Tagging Strategy (non-negotiable):\n- Standard tags across ALL clouds: Environment, Team, Application, CostCenter\n- Enforce via AWS SCPs, GCP Organization Policy, Azure Policy\n- Untagged resources = unattributed cost = team arguments\n\n3. Commitment Discounts:\n- AWS: Reserved Instances (1-3yr) or Savings Plans (more flexible)\n- GCP: Committed Use Discounts (1-3yr) or Sustained Use (automatic)\n- Azure: Reserved VM Instances (1-3yr)\n- Rule: buy reservations for 70% of baseline, use Spot/Preemptible for rest\n\n4. Right-sizing:\n- AWS Compute Optimizer, GCP Recommender, Azure Advisor all surface idle/underused resources\n- Automate shutdown of dev/staging environments outside working hours\n\n5. Governance:\n- Set budget alerts at 80% and 100% of monthly budget\n- Chargeback reports to business units monthly",
+  "key_points": [
+    "Consistent tagging strategy across all clouds is the foundation of FinOps",
+    "Reservations/CUDs on baseline + Spot on burst = optimal cost mix",
+    "Dev/staging auto-shutdown saves 60-70% on non-production costs",
+    "AWS CUR + GCP BigQuery export + Azure export = unified billing data lake"
+  ],
+  "code_example": "# AWS \u2014 enforce tagging via SCP (deny launch if missing tags)\n{\n  \"Effect\": \"Deny\",\n  \"Action\": \"ec2:RunInstances\",\n  \"Resource\": \"arn:aws:ec2:*:*:instance/*\",\n  \"Condition\": {\n    \"Null\": {\n      \"aws:RequestedRegion\": \"false\",\n      \"aws:RequestTag/Team\": \"true\"\n    }\n  }\n}\n\n# GCP \u2014 enforce labels via Organization Policy\ngcloud resource-manager org-policies set-policy \\\n  --organization=123456 required-labels-policy.yaml",
+  "real_world_use": "A 3-cloud enterprise reduced cloud spend from $2.1M/month to $1.3M/month in 6 months by: enforcing tagging (identified $400K unattributed waste), buying Savings Plans, and scheduling dev cluster shutdown at 7pm.",
+  "tags": [
+    "multi-cloud",
+    "finops",
+    "cost-optimization",
+    "aws",
+    "gcp",
+    "azure"
+  ],
+  "contributor": "clouddevopshub",
+  "date_added": "2025-06-09",
+  "github_url": "https://github.com/clouddevopshub/realtime-cloud-devops-ai-interview-questions/blob/main/questions/multi-cloud/finops-multi-cloud.json"
+}

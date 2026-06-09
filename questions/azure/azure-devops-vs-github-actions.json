@@ -1,0 +1,27 @@
+{
+  "id": "azure-devops-001",
+  "topic": "azure",
+  "subtopic": "Azure DevOps",
+  "difficulty": "medium",
+  "experience": "2-4 years",
+  "question": "Compare Azure DevOps Pipelines vs GitHub Actions. When would you use each?",
+  "short_answer": "Azure DevOps = enterprise-grade, deep Azure integration, GUI release pipelines with gates. GitHub Actions = simpler YAML, vast marketplace, better for cloud-agnostic and open-source teams. Both support OIDC for credential-free deployments.",
+  "full_answer": "Azure DevOps Pipelines: YAML or classic GUI pipelines. Deep native Azure integration (AKS, ACR, App Service, Key Vault). Release pipelines with multi-stage approvals, gates, and rollback. Built-in boards, repos, test management. Best for large enterprises on Azure and compliance-heavy orgs.\n\nGitHub Actions: YAML-first, workflow files live in the repo. 20,000+ community actions in marketplace. OIDC support for AWS, GCP, and Azure without stored credentials. Best for open-source, cloud-agnostic teams, and modern DevOps.\n\nBoth support self-hosted runners, parallel jobs, matrix builds, and environment approvals. GitHub Actions is faster to start; Azure DevOps has more governance features for large teams.",
+  "key_points": [
+    "Azure DevOps GUI pipeline builder is better for non-engineers managing releases",
+    "GitHub Actions OIDC eliminates stored cloud credentials entirely",
+    "Azure DevOps Environments support manual approval gates for production",
+    "GitHub Actions has a larger open-source action ecosystem"
+  ],
+  "code_example": "# GitHub Actions deploy to AKS with OIDC (no stored secrets)\njobs:\n  deploy:\n    runs-on: ubuntu-latest\n    permissions:\n      id-token: write\n    steps:\n      - uses: azure/login@v2\n        with:\n          client-id: ${{ vars.AZURE_CLIENT_ID }}\n          tenant-id: ${{ vars.AZURE_TENANT_ID }}\n          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}\n      - uses: azure/aks-set-context@v3\n        with:\n          cluster-name: prod-aks\n          resource-group: prod-rg\n      - run: kubectl apply -f k8s/",
+  "real_world_use": "A large IT firm uses Azure DevOps for its 500-developer enterprise team with ITSM integration and manual approvals. Its startup product team uses GitHub Actions for speed and open-source toolchain.",
+  "tags": [
+    "azure",
+    "azure-devops",
+    "ci-cd",
+    "github-actions"
+  ],
+  "contributor": "clouddevopshub",
+  "date_added": "2025-06-09",
+  "github_url": "https://github.com/clouddevopshub/realtime-cloud-devops-ai-interview-questions/blob/main/questions/azure/azure-devops-vs-github-actions.json"
+}

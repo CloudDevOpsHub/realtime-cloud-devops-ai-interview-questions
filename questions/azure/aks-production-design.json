@@ -1,0 +1,28 @@
+{
+  "id": "azure-aks-001",
+  "topic": "azure",
+  "subtopic": "AKS",
+  "difficulty": "hard",
+  "experience": "4-6 years",
+  "question": "How do you design a production-grade AKS cluster with high availability, node autoscaling, and integrated Azure DevOps CI/CD?",
+  "short_answer": "Use system + user node pools across 3 availability zones, enable Cluster Autoscaler, integrate ACR for images, use Azure DevOps pipelines with Helm for deployments, and Azure Monitor + Container Insights for observability.",
+  "full_answer": "Production AKS Architecture:\n\n1. Node Pools:\n- System node pool: CriticalAddonsOnly taint, min 3 nodes across 3 AZs for control-plane workloads\n- User node pools: separate pools for app workloads, can use Spot VMs for cost savings\n- Enable Cluster Autoscaler on all user pools\n\n2. Networking:\n- Use Azure CNI (not kubenet) for production \u2014 pods get VNet IPs, simpler NSG rules\n- Private cluster for production: API server not exposed to internet\n- Azure Application Gateway Ingress Controller (AGIC) or nginx-ingress\n\n3. Identity & Security:\n- Azure AD integration for kubectl RBAC\n- Managed Identity for AKS (no service principal rotation)\n- Azure Key Vault + Secrets Store CSI Driver for secrets\n\n4. CI/CD with Azure DevOps:\n- Build pipeline: code -> Docker build -> push to ACR -> Helm chart package\n- Release pipeline: Helm upgrade to AKS with rollback strategy\n- Use environments with approvals for prod\n\n5. Observability:\n- Azure Monitor + Container Insights for metrics\n- Azure Log Analytics for logs\n- Prometheus + Grafana for custom dashboards",
+  "key_points": [
+    "System node pool across 3 AZs = HA for cluster components",
+    "Azure CNI = pods get real VNet IPs, Azure CNI Overlay for large clusters",
+    "Private AKS cluster = API server not public \u2014 required for compliance",
+    "Managed Identity eliminates service principal rotation burden"
+  ],
+  "code_example": "# Create production AKS cluster\naz aks create \\n  --resource-group prod-rg \\n  --name prod-aks \\n  --node-count 3 \\n  --zones 1 2 3 \\n  --enable-cluster-autoscaler \\n  --min-count 3 --max-count 10 \\n  --network-plugin azure \\n  --enable-aad \\n  --enable-managed-identity \\n  --attach-acr myregistry\n\n# Add user node pool with Spot VMs\naz aks nodepool add --cluster-name prod-aks \\n  --name spotpool --priority Spot \\n  --eviction-policy Delete --spot-max-price -1",
+  "real_world_use": "A European bank deployed AKS in private mode with Azure AD RBAC, Key Vault CSI for all secrets, and Azure Policy to enforce no privileged containers. Met PCI-DSS compliance without custom tooling.",
+  "tags": [
+    "azure",
+    "aks",
+    "kubernetes",
+    "azure-devops",
+    "ci-cd"
+  ],
+  "contributor": "clouddevopshub",
+  "date_added": "2025-06-09",
+  "github_url": "https://github.com/clouddevopshub/realtime-cloud-devops-ai-interview-questions/blob/main/questions/azure/aks-production-design.json"
+}
